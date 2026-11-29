@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>UpcycleShare Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- AUTH SCREEN -->
+<div id="auth-screen" class="auth-overlay">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <span class="logo-icon">♻️</span>
+      <h1>UpcycleShare</h1>
+      <p>Platform daur ulang & berbagi kreatif</p>
+    </div>
+    <div class="auth-tabs">
+      <button class="tab-btn active" onclick="switchTab('login')">Masuk</button>
+      <button class="tab-btn" onclick="switchTab('register')">Daftar</button>
+    </div>
+    <div id="login-form">
+      <input type="email" id="login-email" placeholder="Email" class="auth-input"/>
+      <input type="password" id="login-password" placeholder="Password" class="auth-input"/>
+      <button class="btn-primary w-full" onclick="handleLogin()">Masuk</button>
+      <p class="auth-hint">Demo: zack@demo.com / password</p>
+    </div>
+    <div id="register-form" style="display:none">
+      <input type="text" id="reg-name" placeholder="Nama Lengkap" class="auth-input"/>
+      <input type="email" id="reg-email" placeholder="Email" class="auth-input"/>
+      <input type="text" id="reg-location" placeholder="Lokasi (opsional)" class="auth-input"/>
+      <input type="password" id="reg-password" placeholder="Password" class="auth-input"/>
+      <button class="btn-primary w-full" onclick="handleRegister()">Daftar Sekarang</button>
+    </div>
+    <div id="auth-msg" class="auth-msg"></div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app" style="display:none" class="app-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <span>♻️</span> UpcycleShare
+    </div>
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-item active" onclick="showPage('dashboard')">
+        <span class="nav-icon">🏠</span> Dashboard
+      </a>
+      <a href="#" class="nav-item" onclick="showPage('items')">
+        <span class="nav-icon">🔧</span> Data Upcycle
+      </a>
+      <a href="#" class="nav-item" onclick="showPage('favorites')">
+        <span class="nav-icon">❤️</span> Item Favorit
+      </a>
+      <a href="#" class="nav-item" onclick="showPage('donations')">
+        <span class="nav-icon">🎁</span> Tagihan & Donasi
+      </a>
+      <a href="#" class="nav-item" onclick="showPage('profile')">
+        <span class="nav-icon">⚙️</span> Pengaturan
+      </a>
+    </nav>
+    <div class="sidebar-upgrade">
+      <p>Tingkatkan Akun Upcycle Anda</p>
+      <button class="btn-upgrade">Tingkatkan</button>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+    <header class="topbar">
+      <div>
+        <h2 id="page-title">Hai, <span id="user-name">Zack</span> 👋</h2>
+      </div>
+      <div class="topbar-right">
+        <input type="text" class="search-bar" placeholder="🔍 Cari item upcycle..." oninput="searchItems(this.value)"/>
+        <button class="btn-icon" onclick="logout()">🚪</button>
+      </div>
+    </header>
+
+    <!-- PAGES -->
+    <div id="page-dashboard" class="page active">
+      <!-- Banner -->
+      <div class="banner">
+        <div class="banner-text">
+          <h3>Dapatkan Voucher Donasi</h3>
+          <h2>Up To 20%</h2>
+          <p>Daur ulang barang bekas jadi karya bernilai tinggi</p>
+        </div>
+        <div class="banner-img">♻️</div>
+      </div>
+
+      <!-- Kategori -->
+      <div class="section-header">
+        <h3>Kategori</h3>
+      </div>
+      <div id="categories-grid" class="categories-grid"></div>
+
+      <!-- Item Populer -->
+      <div class="section-header">
+        <h3>Item Populer</h3>
+        <button class="btn-link" onclick="showPage('items')">Lihat semua →</button>
+      </div>
+      <div id="popular-grid" class="items-grid"></div>
+
+      <!-- Kreasi Terbaru -->
+      <div class="section-header">
+        <h3>Kreasi Terbaru</h3>
+      </div>
+      <div id="recent-grid" class="items-grid"></div>
+    </div>
+
+    <!-- HALAMAN ITEMS / DATA UPCYCLE -->
+    <div id="page-items" class="page">
+      <div class="page-header">
+        <h3>Data Upcycle</h3>
+        <button class="btn-primary" onclick="openItemModal()">+ Tambah Item</button>
+      </div>
+      <div id="items-table-container"></div>
+    </div>
+
+    <!-- HALAMAN FAVORIT -->
+    <div id="page-favorites" class="page">
+      <h3>Item Favorit</h3>
+      <div id="favorites-grid" class="items-grid"></div>
+    </div>
+
+    <!-- HALAMAN DONASI -->
+    <div id="page-donations" class="page">
+      <div class="page-header">
+        <h3>Tagihan & Donasi</h3>
+        <button class="btn-primary" onclick="openDonationModal()">+ Tambah Donasi</button>
+      </div>
+      <div id="donations-list"></div>
+    </div>
+
+    
+    <div id="page-profile" class="page">
+      <h3>Pengaturan Profil</h3>
+      <div class="profile-card">
+        <input type="text" id="profile-name" placeholder="Nama" class="auth-input"/>
+        <input type="text" id="profile-location" placeholder="Lokasi" class="auth-input"/>
+        <input type="text" id="profile-avatar" placeholder="URL Avatar" class="auth-input"/>
+        <button class="btn-primary" onclick="updateProfile()">Simpan Perubahan</button>
+        <button class="btn-danger" onclick="deleteAccount()">Hapus Akun</button>
+      </div>
+    </div>
+
+  </main>
+
+  
+  <aside class="right-panel">
+    <div class="donation-summary">
+      <p class="label">Donasi Terkumpul:</p>
+      <h2 id="total-donated">Rp 0</h2>
+      <div class="donation-actions">
+        <button class="action-btn" onclick="showPage('donations')">🎁 Donasi</button>
+        <button class="action-btn">💸 Transfer</button>
+      </div>
+    </div>
+    <div class="location-card">
+      <p><strong>Lokasi Anda:</strong></p>
+      <p id="user-location">📍 Memuat...</p>
+    </div>
+    <div class="cart-summary" id="cart-summary">
+      <h4>Donasi Saat Ini</h4>
+      <div id="cart-items"></div>
+      <div class="cart-total">
+        <span>Total</span>
+        <strong id="cart-total">$0.00</strong>
+      </div>
+      <button class="btn-checkout" onclick="checkout()">Checkout</button>
+    </div>
+  </aside>
+</div>
+
+
+<div id="item-modal" class="modal-overlay" style="display:none">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3 id="item-modal-title">Tambah Item Upcycle</h3>
+      <button onclick="closeModal('item-modal')">✕</button>
+    </div>
+    <input type="hidden" id="item-id"/>
+    <input type="text" id="item-title" placeholder="Judul Item" class="auth-input"/>
+    <textarea id="item-desc" placeholder="Deskripsi" class="auth-input" rows="3"></textarea>
+    <input type="number" id="item-price" placeholder="Harga ($)" class="auth-input"/>
+    <select id="item-category" class="auth-input"></select>
+    <input type="text" id="item-image" placeholder="URL Gambar (opsional)" class="auth-input"/>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal('item-modal')">Batal</button>
+      <button class="btn-primary" onclick="saveItem()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+
+<div id="donation-modal" class="modal-overlay" style="display:none">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3>Tambah Donasi</h3>
+      <button onclick="closeModal('donation-modal')">✕</button>
+    </div>
+    <select id="donation-item" class="auth-input">
+      <option value="">Pilih Item</option>
+    </select>
+    <input type="number" id="donation-qty" placeholder="Jumlah" class="auth-input" value="1"/>
+    <input type="number" id="donation-amount" placeholder="Nominal ($)" class="auth-input"/>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal('donation-modal')">Batal</button>
+      <button class="btn-primary" onclick="saveDonation()">Donasi</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
